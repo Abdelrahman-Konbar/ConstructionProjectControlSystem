@@ -8,3 +8,8 @@ verifyDepsBeforeRun: false
 # This prevents legitimate freshly-published transitive packages
 # (such as Rollup platform binaries) from blocking installation.
 minimumReleaseAge: 0
+
+overrides:
+  multer: 2.5.0
+  js-yaml: 5.4.1
+  effect: 3.22.1
