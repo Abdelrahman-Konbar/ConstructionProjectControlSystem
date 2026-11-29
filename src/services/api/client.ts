@@ -21,12 +21,12 @@ async function request<T>(path: string, options: ApiRequestOptions = {}, retry =
   const url = new URL(`${API_BASE_URL.replace(/\/$/, '')}/${path.replace(/^\//, '')}`)
   Object.entries(query ?? {}).forEach(([key, value]) => value !== undefined && url.searchParams.set(key, String(value)))
   const token = tokenStore.accessToken
-  const response = await fetch(url, { ...init, headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...headers } })
+  const response = await fetch(url, { credentials: 'include', ...init, headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...headers } })
   if (response.status === 401 && retry && !path.startsWith('/auth/')) {
     const refreshToken = tokenStore.refreshToken
     if (refreshToken) {
       try {
-        const refreshResponse = await fetch(`${API_BASE_URL.replace(/\/$/, '')}/auth/refresh`, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ refreshToken }) })
+        const refreshResponse = await fetch(`${API_BASE_URL.replace(/\/$/, '')}/auth/refresh`, { method: 'POST', credentials: 'include', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ refreshToken }) })
         if (refreshResponse.ok) { const refreshed = await refreshResponse.json() as { accessToken: string; refreshToken: string }; tokenStore.set(refreshed.accessToken, refreshed.refreshToken); return request<T>(path, options, false) }
       } catch { /* clear below */ }
     }
