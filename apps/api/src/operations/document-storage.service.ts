@@ -1,7 +1,8 @@
-import { Injectable, InternalServerErrorException, NotFoundException, OnModuleInit, ServiceUnavailableException } from '@nestjs/common'
+import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException, OnModuleInit, ServiceUnavailableException } from '@nestjs/common'
+import { get, put } from '@vercel/blob'
 import { createHash, randomUUID } from 'crypto'
 import { mkdir, readFile, writeFile } from 'fs/promises'
-import { join, resolve } from 'path'
+import { extname, join, resolve, sep } from 'path'
 
 export interface StoredDocument { storageKey: string; size: number }
 
@@ -11,8 +12,8 @@ export interface StoredDocument { storageKey: string; size: number }
  * of changing the document metadata/workflow layer.
  */
 export interface DocumentStorageProvider {
-  store(companyId: string, originalName: string, data: Buffer): Promise<StoredDocument>
-  read(storageKey: string): Promise<Buffer>
+  store(companyId: string, originalName: string, data: Buffer, projectId?: string | null): Promise<StoredDocument>
+  read(storageKey: string, companyId: string, projectId?: string | null): Promise<Buffer>
 }
 
 @Injectable()
@@ -26,6 +27,10 @@ export class DocumentStorageService implements DocumentStorageProvider, OnModule
     // A serverless/container release must opt in explicitly to local storage;
     // otherwise an unavailable object-storage configuration cannot masquerade
     // as a successful document service.
+    if (provider === 'blob') {
+      if (!process.env.BLOB_READ_WRITE_TOKEN && !(process.env.BLOB_STORE_ID && process.env.VERCEL_OIDC_TOKEN)) throw new Error('Private Blob storage credentials are not configured.')
+      return
+    }
     if (isProduction && provider !== 'local') {
       throw new Error('Production document storage is not configured. Set DOCUMENT_STORAGE_PROVIDER to a supported provider.')
     }
@@ -34,12 +39,21 @@ export class DocumentStorageService implements DocumentStorageProvider, OnModule
     }
   }
 
-  async store(companyId: string, originalName: string, data: Buffer): Promise<StoredDocument> {
-    if (process.env.VERCEL === '1') {
+  async store(companyId: string, originalName: string, data: Buffer, projectId?: string | null): Promise<StoredDocument> {
+    this.validate(originalName, data)
+    const provider = process.env.DOCUMENT_STORAGE_PROVIDER ?? (process.env.NODE_ENV === 'production' ? '' : 'local')
+    if (process.env.VERCEL === '1' && provider !== 'blob') {
       throw new ServiceUnavailableException('Document upload is unavailable until persistent storage is configured.')
     }
     const digest = createHash('sha256').update(data).digest('hex').slice(0, 16)
-    const storageKey = join(companyId, `${Date.now()}-${randomUUID()}-${digest}-${originalName.replace(/[^a-zA-Z0-9._-]/g, '_')}`)
+    const filename = originalName.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/\.{2,}/g, '_').slice(0, 160)
+    const storageKey = join(companyId, projectId ?? '_company', `${Date.now()}-${randomUUID()}-${digest}-${filename}`)
+    if (provider === 'blob') {
+      const path = storageKey.replaceAll('\\', '/')
+      await put(path, data, { access: 'private', addRandomSuffix: false, contentType: 'application/octet-stream' })
+      return { storageKey: `blob:${path}`, size: data.byteLength }
+    }
+    if (provider !== 'local') throw new ServiceUnavailableException('Document storage is not configured.')
     const target = resolve(this.root, storageKey)
     if (!target.startsWith(this.root)) throw new InternalServerErrorException('Invalid document storage path')
     await mkdir(join(target, '..'), { recursive: true })
@@ -47,9 +61,31 @@ export class DocumentStorageService implements DocumentStorageProvider, OnModule
     return { storageKey: storageKey.replaceAll('\\', '/'), size: data.byteLength }
   }
 
-  async read(storageKey: string) {
+  async read(storageKey: string, companyId: string, projectId?: string | null) {
+    const isBlob = storageKey.startsWith('blob:')
+    const key = isBlob ? storageKey.slice(5) : storageKey
+    if (!key.startsWith(`${companyId}/`) || key.includes('..') || key.includes('\\')) throw new NotFoundException('Document file not found')
+    if (isBlob) {
+      if (!key.startsWith(`${companyId}/${projectId ?? '_company'}/`)) throw new NotFoundException('Document file not found')
+      if (process.env.DOCUMENT_STORAGE_PROVIDER !== 'blob') throw new ServiceUnavailableException('Private document storage is not configured.')
+      const result = await get(key, { access: 'private', useCache: false })
+      if (!result || result.statusCode !== 200) throw new NotFoundException('Document file not found')
+      return Buffer.from(await new Response(result.stream).arrayBuffer())
+    }
+    if (process.env.VERCEL === '1') throw new NotFoundException('Document file not found')
     const target = resolve(this.root, storageKey)
-    if (!target.startsWith(this.root)) throw new NotFoundException('Document file not found')
+    if (!target.startsWith(`${this.root}${sep}`)) throw new NotFoundException('Document file not found')
     try { return await readFile(target) } catch { throw new NotFoundException('Document file not found') }
+  }
+
+  private validate(name: string, data: Buffer) {
+    if (!data.length || data.length > 4 * 1024 * 1024) throw new BadRequestException('File must be between 1 byte and 4 MiB.')
+    const ext = extname(name).toLowerCase()
+    const pdf = ext === '.pdf' && data.subarray(0, 5).toString() === '%PDF-'
+    const png = ext === '.png' && data.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex'))
+    const jpeg = ['.jpg', '.jpeg'].includes(ext) && data.subarray(0, 3).equals(Buffer.from('ffd8ff', 'hex'))
+    const office = ['.docx', '.xlsx'].includes(ext) && data.subarray(0, 4).equals(Buffer.from('504b0304', 'hex'))
+    const text = ['.txt', '.csv'].includes(ext) && !data.includes(0)
+    if (!pdf && !png && !jpeg && !office && !text) throw new BadRequestException('Unsupported or invalid file type.')
   }
 }

@@ -13,3 +13,5 @@ overrides:
   multer: 2.5.0
   js-yaml: 5.4.1
   effect: 3.22.1
+  '@prisma/config>deepmerge-ts': 8.0.2
+  zod: 4.6.6

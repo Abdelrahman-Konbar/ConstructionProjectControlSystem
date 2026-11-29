@@ -27,7 +27,7 @@ async function main() {
   const progress = await prisma.progressUpdate.findMany({ where: { companyId: company.id, notes: 'DEMO STORY - foundation measurement' } })
   const documents = await prisma.document.findMany({ where: { companyId: company.id, name: 'DEMO Foundation Site Note.txt' } })
   if (contractor.length !== 1 || contracts.length !== 1 || contracts[0].subcontractorId !== contractor[0].id || progress.length !== 1 || !progress[0].boqItemId || documents.length !== 1) throw new Error('Demo supporting fixtures missing or duplicated')
-  const binary = await new DocumentStorageService().read(documents[0].storageKey)
+  const binary = await new DocumentStorageService().read(documents[0].storageKey, documents[0].companyId, documents[0].projectId)
   if (!binary.toString('utf8').includes('Synthetic MASAR demo')) throw new Error('Demo document content is unavailable')
   console.log(JSON.stringify(counts))
   console.log('Supporting fixtures: one subcontractor, contract, BOQ-linked progress update and readable document.')
