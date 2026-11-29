@@ -1,8 +1,13 @@
 import { ApprovalDecision, ApprovalStatus, BoqVersionStatus, ExpenseStatus, GoodsReceiptStatus, MaterialRequestStatus, NotificationType, PrismaClient, ProjectRole, ProjectStatus, PurchaseOrderStatus, QuoteStatus, RequestPriority, RfqStatus, SystemRole } from '@prisma/client'
 import bcrypt from 'bcrypt'
 
+// This legacy seed is local-only; it must never target Neon or a deployed DB.
+const seedUrl = process.env.DATABASE_URL
+const password = process.env.MASAR_LEGACY_SEED_PASSWORD
+if (process.env.MASAR_ALLOW_LOCAL_LEGACY_SEED !== '1' || !seedUrl || !password || password.length < 16) throw new Error('Local legacy seed requires explicit opt-in, loopback DATABASE_URL and a password of at least 16 characters')
+const seedTarget = new URL(seedUrl)
+if (!['postgres:', 'postgresql:'].includes(seedTarget.protocol) || !['localhost', '127.0.0.1', '::1'].includes(seedTarget.hostname)) throw new Error('Refusing to seed a non-local database')
 const prisma = new PrismaClient()
-const password = 'Construction123!'
 
 const users = [
   ['owner@al-riyada.test', 'Faisal Al-Riyada', 'Owner / Executive', SystemRole.OWNER_EXECUTIVE],
@@ -22,7 +27,7 @@ async function main() {
   const roles = Object.values(SystemRole).map((key) => ({ key, label: key.replaceAll('_', ' '), permissions: key === SystemRole.ADMIN || key === SystemRole.OWNER_EXECUTIVE ? ['*'] : ['projects.read', 'sites.read'] }))
   for (const role of roles) await prisma.role.upsert({ where: { key: role.key }, update: role, create: role })
   const createdUsers = new Map<string, { id: string; role: SystemRole }>()
-  const passwordHash = await bcrypt.hash(password, 12)
+  const passwordHash = await bcrypt.hash(password!, 12)
   for (const [email, name, jobTitle, role] of users) {
     const user = await prisma.user.upsert({ where: { email }, update: { name, jobTitle, status: 'ACTIVE' }, create: { email, name, jobTitle, passwordHash, status: 'ACTIVE' } })
     await prisma.companyMembership.upsert({ where: { companyId_userId: { companyId: company.id, userId: user.id } }, update: { role, status: 'ACTIVE' }, create: { companyId: company.id, userId: user.id, role, status: 'ACTIVE' } })
@@ -203,7 +208,7 @@ async function main() {
     const target = createdUsers.get(userEmail)!
     if (!(await prisma.notification.findFirst({ where: { companyId: company.id, userId: target.id, title } }))) await prisma.notification.create({ data: { companyId: company.id, userId: target.id, type: NotificationType.SYSTEM, title, message } })
   }
-  console.log(`Seeded ${company.name}. Development password for all users: ${password}`)
+  console.log(`Seeded ${company.name} in the explicitly configured local database.`)
 }
 
 main().catch((error) => { console.error(error); process.exitCode = 1 }).finally(() => prisma.$disconnect())

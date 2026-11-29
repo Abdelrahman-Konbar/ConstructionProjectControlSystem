@@ -1,0 +1,51 @@
+# Deployment readiness — 2026-11-29
+
+This is an inspection record, not an authorization to apply migrations or an assertion that production has been deployed.
+
+## Repository and hosting discovery
+
+- Git remote: `https://github.com/Abdelrahman-Konbar/ConstructionProjectControlSystem.git`; local branch `main` and remote `main` pointed to `ed015a0940ad6c0bb21d1dac52332075d63e8d2a` when inspected.
+- GitHub reports successful Vercel statuses for projects named `construction-project-control-system` and `construction-project-control-system-xnis`. Project settings, production branches, frontend/API mapping, and automatic promotion could not be inspected: the local Vercel CLI is logged out.
+- The GitHub homepage `https://construction-project-control-system.vercel.app` returned a Nest-style 404 at `/`; `/api/v1/health` returned HTTP 200 with an API health response. This does not establish that the frontend or the intended production API is correctly deployed. The Vercel response does not by itself establish the API's underlying hosting configuration.
+- The frontend uses `VITE_API_BASE_URL` when provided, otherwise `/api/v1` in production. Actual Vercel environment settings, routing, SPA fallback and CORS remain unverified.
+
+## Database
+
+- The developer's local backend environment references Neon. A read-only Prisma migration status and schema comparison against that configured database reported the migrations applied and no schema difference. The actual deployed API's database identity was not established; do not equate these two observations.
+- Five local Prisma migrations were present during inspection. No migration, seed, reset or data modification was performed against the configured external database.
+- Before any migration: identify the actual target and environment without revealing its URL; verify a restorable backup with the database owner; review every pending SQL statement; and obtain explicit authorization. Use `prisma migrate deploy` only after those steps. Never use `migrate reset` or demo seeds against the external database.
+
+## Verification performed
+
+- Frontend TypeScript and production build passed; backend TypeScript passed.
+- Backend production build, including Prisma generation, passed in an isolated temporary copy using the existing frozen lockfile. This avoided replacing a Prisma DLL locked by the running Windows development server.
+- Backend unit suite: 19 passed, 15 integration tests skipped by the unit command. The 15 PostgreSQL integration tests passed separately against the dedicated local integration database, not Neon.
+- GitHub credentials were available to local Git; Vercel authentication was not available. Nothing was committed, pushed or deployed during this verification.
+
+## Publication safety
+
+- Local environment files, storage, research output, and the original historical report containing demo credentials are ignored. A sanitized historical-report copy is provided for documentation links; the original remains local.
+- The legacy seed requires explicit opt-in, an externally supplied password, and a loopback PostgreSQL target. It no longer prints the demo password. Credentials in existing Git history remain in history and should be rotated wherever still used.
+- The project has uncommitted source, test, documentation and synthetic screenshot assets. Review these and any research material before staging; do not publish private participant records or secrets.
+
+## Required next steps
+
+1. Authenticate the Vercel CLI locally and identify the existing frontend and API projects. Do not paste tokens into chat or repository files.
+2. Inspect project-to-repository mappings, production branches, root/build/output settings, deployment protection, environment variable names and target domains. Establish a preview deployment that does not auto-promote or alter production.
+3. Confirm the deployed API target, CORS, production database identity, schema status and backup/recovery readiness. Apply no production migration without separate explicit approval.
+4. Review and stage legitimate changes, perform a final secret scan, then publish the intended branch only when its deployment behavior is understood. Do not force-push.
+5. Verify preview UI, authentication, API connectivity and safe read-only workflows. Promote only under the user's existing deployment authorization after preview succeeds; never use destructive business transactions for live verification.
+
+Until these steps are complete, the deployment is **blocked**, not verified.
+
+## Follow-up infrastructure inspection
+
+- Vercel CLI authentication is now available. Both projects are connected to the same GitHub repository and use `main` as their production branch.
+- The NestJS API project is `construction-project-control-system`, root `apps/api`; the Vite frontend project is `construction-project-control-system-xnis`, root `.`. Both use Node.js 24.x.
+- `https://construction-project-control-system-sooty.vercel.app/` returned HTTP 200, as did the API health endpoint at `https://construction-project-control-system.vercel.app/api/v1/health`. These checks do not verify login or business workflows.
+- The backend's `DATABASE_URL` and `DIRECT_URL` are each a single environment-variable entry targeting both Production and Preview. No independent preview database is configured in the inspected list. The production frontend API variable is not configured for Preview.
+- Pushing a non-production branch can create a Vercel preview automatically. Do not expose a preview backend backed by the shared production database for functional testing. Configure a separate, appropriately initialized preview database and preview-only URLs before triggering that deployment. See [Vercel environment documentation](https://vercel.com/docs/environment-variables).
+- The actual deployed database provider and schema have not been independently established. A Neon connection in local configuration does not establish that the live API uses that same database.
+- Vercel classifies the database variables as secrets and does not permit pulling their values into the CLI, so the deployed database identity could not be compared with the local connection. The owner confirmed no separate preview database is currently available.
+- A headless Chromium read-only check loaded the deployed frontend and reached `/login` with no uncaught page errors. A production frontend-origin CORS preflight to the API succeeded. Login and authenticated workflows were not tested.
+- A local `release/masar-preview-20261129` branch and release commit have been prepared. The branch has not been pushed: a push can trigger a preview backend using the shared database before an isolated target exists. No preview or production deployment was initiated.

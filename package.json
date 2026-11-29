@@ -12,7 +12,11 @@
     "api:dev": "corepack pnpm --filter @construction-control/api dev",
     "api:build": "corepack pnpm --filter @construction-control/api build",
     "api:seed": "corepack pnpm --filter @construction-control/api prisma:seed",
-    "api:test": "corepack pnpm --filter @construction-control/api test"
+    "api:test": "corepack pnpm --filter @construction-control/api test",
+    "test:e2e": "playwright test",
+    "demo:prepare": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/demo.ps1",
+    "demo:start": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/demo.ps1 -Start",
+    "demo:reset": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/demo.ps1 -Reset"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.104.5",
@@ -21,6 +25,7 @@
     "react-router-dom": "^7.18.4"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/vite": "^4.0.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",

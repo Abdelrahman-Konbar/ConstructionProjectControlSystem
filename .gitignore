@@ -7,6 +7,12 @@ build/
 .vite/
 vite.config.*.timestamp-*
 *.tsbuildinfo
+test-results/
+playwright-report/
+apps/api/storage/
+ux-research-output/
+# Historical local report contains credentials and must not be published verbatim.
+/Construction_Project_Original_Reports.md
 *-debug.log*
 logs/
 *.log

@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: masar_demo
+      POSTGRES_USER: masar_demo
+      POSTGRES_PASSWORD: ${MASAR_DEMO_DB_PASSWORD:?Set MASAR_DEMO_DB_PASSWORD before starting the demo database}
+    ports:
+      - "127.0.0.1:55440:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U masar_demo -d masar_demo"]
+      interval: 2s
+      timeout: 3s
+      retries: 30

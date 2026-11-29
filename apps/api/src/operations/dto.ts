@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer'
-import { IsArray, IsDateString, IsEmail, IsEnum, IsNumber, IsOptional, IsString, IsUUID, Max, Min } from 'class-validator'
+import { IsArray, IsDateString, IsEmail, IsEnum, IsNumber, IsObject, IsOptional, IsString, IsUUID, Max, Min } from 'class-validator'
 import { ProjectRole, RecordStatus, SystemRole, SubcontractStatus } from '@prisma/client'
 
 export class SubcontractorPatchDto {
@@ -58,7 +58,7 @@ export class SettingsDto {
   @IsOptional() @IsString() defaultCurrency?: string
   @IsOptional() @IsString() timezone?: string
   @IsOptional() @IsString() vatNumber?: string
-  settings?: Record<string, unknown>
+  @IsOptional() @IsObject() settings?: Record<string, unknown>
 }
 
 export class TeamMemberDto {

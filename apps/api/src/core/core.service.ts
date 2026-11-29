@@ -4,6 +4,7 @@ import { PrismaService } from '../prisma/prisma.service'
 import { AuditService } from '../common/audit.service'
 import type { AuthenticatedUser } from '../common/auth.types'
 import type { BoqItemDto, BudgetDto, CostCodeDto, DecisionDto, ListDto, MaterialRequestDto, SupplierDto } from './dto'
+import { currentBudgetTotal } from './current-budget'
 
 const companyWide = ['OWNER_EXECUTIVE', 'ADMIN'] as SystemRole[]
 @Injectable()
@@ -28,7 +29,7 @@ export class CoreService {
       this.prisma.approvalInstance.count({ where: { ...scope, entityType: 'Expense', status: 'PENDING' } }),
       this.prisma.materialRequest.count({ where: scope }),
       this.prisma.approvalInstance.count({ where: { ...scope, status: 'PENDING' } }),
-      this.prisma.budgetLine.findMany({ where: scope, select: { revised: true } }),
+      currentBudgetTotal(this.prisma, user.companyId, projectIds),
     ])
     const purchaseOrders = await this.prisma.purchaseOrder.findMany({ where: { ...scope, status: { in: ['APPROVED', 'ISSUED', 'PARTIALLY_RECEIVED', 'RECEIVED', 'CLOSED'] } }, select: { id: true, orderDate: true } })
     const poItems = purchaseOrders.length ? await this.prisma.purchaseOrderItem.findMany({ where: { purchaseOrderId: { in: purchaseOrders.map((p) => p.id) } }, select: { lineTotal: true, unitRate: true, id: true, purchaseOrderId: true } }) : []
@@ -63,7 +64,7 @@ export class CoreService {
       }
     }
     for (const expense of expenses) addHistory(expense.expenseDate, 'actual', Number(expense.amount) + Number(expense.taxAmount))
-    return { rfqCount, openRfqCount, poCount, pendingReceipts, postedExpenses, pendingExpenseApprovals, materialRequests, pendingApprovals, budgetTotal: budgets.reduce((sum, line) => sum + Number(line.revised), 0), committed, actual, history: Array.from(history, ([period, values]) => ({ period, ...values })).filter((point) => point.planned > 0 || point.actual > 0) }
+    return { rfqCount, openRfqCount, poCount, pendingReceipts, postedExpenses, pendingExpenseApprovals, materialRequests, pendingApprovals, budgetTotal: budgets.toNumber(), committed, actual, history: Array.from(history, ([period, values]) => ({ period, ...values })).filter((point) => point.planned > 0 || point.actual > 0) }
   }
 
   async boq(user: AuthenticatedUser, projectId: string, q: ListDto) { await this.project(user, projectId); const version = await this.prisma.boqVersion.findFirst({ where: { companyId: user.companyId, projectId, status: { in: ['ACTIVE', 'APPROVED', 'DRAFT'] } }, orderBy: { version: 'desc' } }); const items = version ? await this.prisma.boqItem.findMany({ where: { companyId: user.companyId, projectId, boqVersionId: version.id, ...(q.search ? { OR: [{ code: { contains: q.search, mode: 'insensitive' } }, { description: { contains: q.search, mode: 'insensitive' } }] } : {}) }, orderBy: { code: 'asc' }, skip: (q.page - 1) * q.limit, take: q.limit }) : []; return this.serialize({ version, items }) }
@@ -92,11 +93,13 @@ export class CoreService {
     if (current.requestedById !== user.id && !['PROJECT_MANAGER', 'ADMIN', 'OWNER_EXECUTIVE'].includes(user.role)) throw new ForbiddenException('Cannot submit this request')
     if (current.status !== 'DRAFT') throw new ConflictException('Only draft requests can be submitted')
     const updated = await this.prisma.$transaction(async (tx) => {
+      const claimed = await tx.materialRequest.updateMany({ where: { id, companyId: user.companyId, status: 'DRAFT' }, data: { status: 'PENDING_APPROVAL', submittedAt: new Date() } })
+      if (claimed.count !== 1) throw new ConflictException('Only draft requests can be submitted')
       const existingApproval = await tx.approvalInstance.findFirst({ where: { companyId: user.companyId, entityType: 'MaterialRequest', entityId: id, status: 'PENDING' } })
       if (existingApproval) throw new ConflictException('Material request already has a pending approval')
       const workflow = await tx.approvalWorkflow.upsert({ where: { companyId_entityType_name: { companyId: user.companyId, entityType: 'MaterialRequest', name: 'Project Manager Approval' } }, update: {}, create: { companyId: user.companyId, entityType: 'MaterialRequest', name: 'Project Manager Approval' } })
       const step = await tx.approvalStep.upsert({ where: { workflowId_stepNumber: { workflowId: workflow.id, stepNumber: 1 } }, update: {}, create: { workflowId: workflow.id, stepNumber: 1, role: 'PROJECT_MANAGER', name: 'Project Manager approval' } })
-      const request = await tx.materialRequest.update({ where: { id }, data: { status: 'PENDING_APPROVAL', submittedAt: new Date() } })
+      const request = await tx.materialRequest.findUniqueOrThrow({ where: { id } })
       await tx.approvalInstance.create({ data: { companyId: user.companyId, projectId: current.projectId, entityType: 'MaterialRequest', entityId: id, workflowId: workflow.id, currentStepId: step.id } })
       await tx.auditEvent.create({ data: { companyId: user.companyId, actorId: user.id, action: 'MATERIAL_REQUEST_SUBMITTED', entityType: 'MaterialRequest', entityId: id } })
       return request
@@ -112,8 +115,11 @@ export class CoreService {
     if (instance.projectId) await this.project(user, instance.projectId)
     if (!dto.decision) throw new ConflictException('Approval decision is required')
     const result = await this.prisma.$transaction(async (tx) => {
+      // Concurrent actions may only act on the step initially presented to the actor.
+      await tx.$queryRaw`SELECT id FROM "ApprovalInstance" WHERE id = ${id}::uuid AND "companyId" = ${user.companyId}::uuid FOR UPDATE`
       const locked = await tx.approvalInstance.findFirst({ where: { id, companyId: user.companyId } })
       if (!locked || locked.status !== ApprovalStatus.PENDING) throw new ConflictException('Approval is already decided')
+      if (locked.currentStepId !== instance.currentStepId) throw new ConflictException('Approval step has changed; refresh and try again')
       const step = locked.currentStepId ? await tx.approvalStep.findUnique({ where: { id: locked.currentStepId } }) : null
       if (!step) throw new ConflictException('Approval step is not configured')
       if (user.role !== step.role && !companyWide.includes(user.role)) throw new ForbiddenException('Approval is not permitted for the current step')

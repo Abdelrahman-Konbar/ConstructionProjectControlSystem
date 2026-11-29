@@ -6,7 +6,7 @@ export interface CostCode { id: string; code: string; name: string; category?: s
 export interface BudgetLine { id: string; costCodeId: string; original: string; revised: string; committed: string; actual: string; forecast: string }
 export interface BudgetResponse { budget: { id: string; name: string } | null; lines: BudgetLine[]; summary: { original: number; revised: number; committed: number; actual: number; forecast: number; variance: number } }
 export interface Supplier { id: string; code: string; name: string; category?: string; city?: string; rating?: string; status: string }
-export interface MaterialRequestItem { id: string; description: string; unit: string; requestedQuantity: string }
+export interface MaterialRequestItem { id: string; description: string; unit: string; requestedQuantity: string; costCodeId?: string; boqItemId?: string }
 export interface MaterialRequest { id: string; requestNumber: string; projectId: string; status: string; priority: string; purpose?: string; requestedForDate?: string; items: MaterialRequestItem[] }
 export interface Approval { id: string; entityType: string; entityId: string; projectId?: string; status: string; createdAt: string }
 export interface Rfq { id: string; rfqNumber: string; title: string; projectId: string; status: string; closingDate?: string }

@@ -32,7 +32,7 @@ const uiTranslations: Record<string, string> = {
   '+ Add update': '+ إضافة تحديث', '+ Add item': '+ إضافة بند', '+ New request': '+ طلب جديد', '+ New RFQ': '+ طلب تسعير جديد', '+ Add supplier': '+ إضافة مورد', '+ Add subcontractor': '+ إضافة مقاول باطن', '+ Add expense': '+ إضافة مصروف', '+ Add quote': '+ إضافة عرض',
   'Notes': 'ملاحظات', 'Progress': 'الإنجاز', 'Items': 'البنود', 'Supplier': 'المورد', 'Contact': 'جهة الاتصال', 'Rating': 'التقييم', 'POs': 'أوامر الشراء', 'Ordered': 'المطلوب', 'Needed': 'مطلوب في', 'By': 'بواسطة',
   'Save update': 'حفظ التحديث', 'Save subcontractor': 'حفظ مقاول الباطن', 'Create RFQ': 'إنشاء طلب تسعير', 'Select an RFQ for comparison': 'اختر طلب تسعير للمقارنة', 'Select an RFQ to open its live supplier quote comparison.': 'اختر طلب تسعير لفتح مقارنة عروض الموردين الفعلية.',
-  'Progress %': 'نسبة الإنجاز', 'Measured quantity': 'الكمية المقاسة', 'Search progress': 'البحث في الإنجاز', 'Loading progress…': 'جارٍ تحميل الإنجاز…', 'Unable to load progress.': 'تعذر تحميل الإنجاز.', 'New progress update': 'تحديث إنجاز جديد', 'requests from the API': 'طلبات من النظام',
+  'Progress %': 'نسبة الإنجاز', 'Search progress': 'البحث في الإنجاز', 'requests from the API': 'طلبات من النظام',
   'Loading subcontractors…': 'جارٍ تحميل مقاولي الباطن…', 'Unable to load subcontractors.': 'تعذر تحميل مقاولي الباطن.', 'Loading approvals…': 'جارٍ تحميل الاعتمادات…', 'Unable to load approvals.': 'تعذر تحميل الاعتمادات.',
  }
 

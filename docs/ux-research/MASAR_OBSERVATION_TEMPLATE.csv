@@ -1,0 +1,1 @@
+session_id,mode,task_id,role,language,outcome,elapsed_seconds,interaction_count,necessary_interactions,extra_interactions,validation_errors,navigation_errors,repeated_actions,blocking_errors,interventions,intervention_types,seq,verification_source,notes

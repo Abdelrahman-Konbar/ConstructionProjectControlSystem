@@ -1,0 +1,246 @@
+{
+  "findings": [
+    {
+      "name": "dashboard",
+      "route": "/dashboard",
+      "text": "EXEC\nExecutive Dashboard\n\nLive portfolio data\n\nExport\n+ New project\nPortfolio value (SAR)\n0.3M\n3 projects\nActual cost\n0.02M\nFrom posted receipts and expenses\nCommitted cost\n0.04M\n10 purchase orders\nPending approvals\n1\nFrom live approval data\nCommitted vs actual cost\nSAR\n01\n11\nCritical alerts\nAutomated risk alerts are not available yet.\nProject health\nView all →\nCode\tProject\tValue\tProgress\tSpent\tStatus\nDEMO-02\tDemo logistics project\t0.15M\t\n0%\n\t—\t\nActive\nDEMO-01\tDemo residential project\t0.15M\t\n0%\n\t—\t\nActive\nDEMO-RESTRICTED\tDemo restricted project\t0M\t\n0%\n\t—\t\nActive",
+      "buttons": [
+        "Export",
+        "+ New project",
+        "View all →"
+      ],
+      "selectCount": 0,
+      "errors": [],
+      "screenshot": "docs/product-audit-evidence/dashboard.png"
+    },
+    {
+      "name": "projects",
+      "route": "/projects",
+      "text": "PRJ · PORTFOLIO\nProjects\n\nAll active and planned projects\n\n+ New project\nDEMO-02\nDemo logistics project\n\n— · SAR 0.15M\n\nProgress\n0%\nSpent\n—\nDEMO-01\nDemo residential project\n\n— · SAR 0.15M\n\nProgress\n0%\nSpent\n—\nDEMO-RESTRICTED\nDemo restricted project\n\n— · SAR 0M\n\nProgress\n0%\nSpent\n—",
+      "buttons": [
+        "+ New project",
+        "DEMO-02Demo logistics project— · SAR 0.15MProgress0%Spent—",
+        "DEMO-01Demo residential project— · SAR 0.15MProgress0%Spent—",
+        "DEMO-RESTRICTEDDemo restricted project— · SAR 0MProgress0%Spent—"
+      ],
+      "selectCount": 0,
+      "errors": [],
+      "screenshot": "docs/product-audit-evidence/projects.png"
+    },
+    {
+      "name": "project",
+      "route": "/projects/91a0a4c4-5c69-4562-aeee-45fe7615fb37",
+      "text": "DEMO-01\nDemo residential project\n\n— · Project Manager: — · Active · —\n\nDocuments\nReports\nContract\n0.1M\nSAR\nCurrent progress\n0%\nFrom project data\nActual cost\n0.02M\nFrom posted receipts and expenses\nCommitted cost\n0.04M\nFrom purchase orders\nForecast cost\n0.04M\nBudget service calculation\nRecent progress measurements\nDemo foundation progress 1795968300421\n35%\n11/29/2026\nDEMO STORY - foundation measurement\n35%\n11/15/2026\nProgress summary\nPersisted measurements are shown alongside. Scheduled milestone tracking requires scheduled activity data.",
+      "buttons": [
+        "Documents",
+        "Reports"
+      ],
+      "selectCount": 0,
+      "errors": [],
+      "screenshot": "docs/product-audit-evidence/project.png"
+    },
+    {
+      "name": "boq",
+      "route": "/projects/91a0a4c4-5c69-4562-aeee-45fe7615fb37/boq",
+      "text": "BOQ · LIVE\nBill of Quantities\n\nProject BOQ from the API\n\n+ Add item\nItem\tDescription\tUnit\tQty\tRate\tAmount\tStatus\n01\tDemo reinforced concrete\tm3\t100\t250\t25000\t\nApproved\n02\tDemo masonry work\tm3\t100\t250\t25000\t\nApproved",
+      "buttons": [
+        "+ Add item"
+      ],
+      "selectCount": 0,
+      "errors": [],
+      "screenshot": "docs/product-audit-evidence/boq.png"
+    },
+    {
+      "name": "cost-control",
+      "route": "/projects/91a0a4c4-5c69-4562-aeee-45fe7615fb37/cost-control",
+      "text": "COST · LIVE\nBudget & Cost Control\n\nReal budget and cost-code foundation\n\nCost codes and budget lines\nCode\tCost account\tUnit\tBudget\tCommitted\tActual\tStatus\nCIVIL\tCivil works\tSAR\t100000\t41400\t16000\t\nActive",
+      "buttons": [],
+      "selectCount": 0,
+      "errors": [],
+      "screenshot": "docs/product-audit-evidence/cost-control.png"
+    },
+    {
+      "name": "expenses",
+      "route": "/projects/91a0a4c4-5c69-4562-aeee-45fe7615fb37/expenses",
+      "text": "EXP · LIVE\nExpenses\n\n10 expenses from the API\n\n+ Add expense\nNo.\tDescription\tCategory\tAmount\tDate\tStatus\nEXP-72211495\tDemo expense 1795972208658\tFuel\t100\t11/29/2026\t\nPosted\nEXP-68445384\tDemo expense 1795968443312\tFuel\t100\t11/29/2026\t\nPosted\nEXP-68459694\tDemo expense 1795968457735\tFuel\t100\t11/29/2026\t\nPosted\nEXP-54266550\tDemo expense 1795954262580\tFuel\t100\t11/29/2026\t\nPosted\nEXP-54326228\tDemo expense 1795954323854\tFuel\t100\t11/29/2026\t\nPosted\nEXP-62776891\tDemo expense 1795962775449\tFuel\t100\t11/29/2026\t\nPosted\nEXP-62851725\tDemo expense 1795962849907\tFuel\t100\t11/29/2026\t\nPosted\nEXP-62957687\tDemo expense 1795962956242\tFuel\t100\t11/29/2026\t\nPosted\nEXP-54223823\tDEMO STORY - posted site equipment\tEquipment\t3200\t1/15/2026\t\nPosted\nEXP-54223722\tDEMO STORY - approved transport\tTransport\t1000\t1/14/2026\t\nApproved",
+      "buttons": [
+        "+ Add expense"
+      ],
+      "selectCount": 0,
+      "errors": [],
+      "screenshot": "docs/product-audit-evidence/expenses.png"
+    },
+    {
+      "name": "material-requests",
+      "route": "/projects/91a0a4c4-5c69-4562-aeee-45fe7615fb37/material-requests",
+      "text": "MR · LIVE\nMaterial Requests\n\n12 requests from the API\n\n+ New request\nNo.\tPurpose\tProject\tItems\tStatus\nMR-2026-72215170\tDemo request 1795972213932\tDemo residential project\t1\t\nApproved\nMR-2026-68464956\tDemo request 1795968462860\tDemo residential project\t1\t\nApproved\nMR-2026-68450207\tDemo request 1795968448709\tDemo residential project\t1\t\nApproved\nMR-2026-62961919\tDemo request 1795962960238\tDemo residential project\t1\t\nApproved\nMR-2026-62855490\tDemo request 1795962854199\tDemo residential project\t1\t\nApproved\nMR-2026-62781083\tDemo request 1795962779472\tDemo residential project\t1\t\nApproved\nMR-2026-54332933\tDemo request 1795954330584\tDemo residential project\t1\t\nApproved\nMR-2026-54322974\tطلب تجريبي 1795954320426\tDemo residential project\t1\t\nApproved\nMR-2026-54273966\tDemo request 1795954271675\tDemo residential project\t1\t\nApproved\nMR-2026-54223502\tDEMO STORY - masonry supplies draft\tDemo residential project\t1\t\nDraft\nMR-2026-54223419\tDEMO STORY - reinforcement for upper floors\tDemo residential project\t1\t\nPending approval\nMR-2026-54222588\tDEMO STORY - concrete package\tDemo residential project\t1\t\nApproved",
+      "buttons": [
+        "+ New request"
+      ],
+      "selectCount": 0,
+      "errors": [],
+      "screenshot": "docs/product-audit-evidence/material-requests.png"
+    },
+    {
+      "name": "rfqs",
+      "route": "/projects/91a0a4c4-5c69-4562-aeee-45fe7615fb37/rfqs",
+      "text": "RFQ · LIVE\nRequests for Quotation\n\n11 RFQs from the API\n\n+ New RFQ\nNo.\tDescription\tProject\tSuppliers\tQuotes\tCloses\tStatus\nRFQ-72217293\tDemo request 1795972213932\tDemo residential project\t—\t—\t—\t\nAwarded\nRFQ-68468043\tDemo request 1795968462860\tDemo residential project\t—\t—\t—\t\nAwarded\nRFQ-68452578\tDemo request 1795968448709\tDemo residential project\t—\t—\t—\t\nAwarded\nRFQ-62964154\tDemo request 1795962960238\tDemo residential project\t—\t—\t—\t\nAwarded\nRFQ-62857650\tDemo request 1795962854199\tDemo residential project\t—\t—\t—\t\nAwarded\nRFQ-62783369\tDemo request 1795962779472\tDemo residential project\t—\t—\t—\t\nAwarded\nRFQ-54336834\tDemo request 1795954330584\tDemo residential project\t—\t—\t—\t\nAwarded\nRFQ-54298764\tBrowser approval test 1795954298746\tDemo residential project\t—\t—\t—\t\nAwarded\nRFQ-54278269\tDemo request 1795954271675\tDemo residential project\t—\t—\t—\t\nAwarded\nRFQ-54223528\tDEMO STORY - compare electrical cable offers\tDemo residential project\t—\t—\t—\t\nQuotes received\nRFQ-54222743\tDEMO STORY - foundation concrete quotations\tDemo residential project\t—\t—\t—\t\nAwarded",
+      "buttons": [
+        "+ New RFQ"
+      ],
+      "selectCount": 0,
+      "errors": [],
+      "screenshot": "docs/product-audit-evidence/rfqs.png"
+    },
+    {
+      "name": "comparison-entry",
+      "route": "/projects/91a0a4c4-5c69-4562-aeee-45fe7615fb37/rfqs",
+      "text": "RFQ · COMPARISON\nSelect an RFQ for comparison\n\nSelect an RFQ to open its live supplier quote comparison.\n\n+ New RFQ\nNo.\tDescription\tProject\tSuppliers\tQuotes\tCloses\tStatus\nRFQ-72217293\tDemo request 1795972213932\tDemo residential project\t—\t—\t—\t\nAwarded\nRFQ-68468043\tDemo request 1795968462860\tDemo residential project\t—\t—\t—\t\nAwarded\nRFQ-68452578\tDemo request 1795968448709\tDemo residential project\t—\t—\t—\t\nAwarded\nRFQ-62964154\tDemo request 1795962960238\tDemo residential project\t—\t—\t—\t\nAwarded\nRFQ-62857650\tDemo request 1795962854199\tDemo residential project\t—\t—\t—\t\nAwarded\nRFQ-62783369\tDemo request 1795962779472\tDemo residential project\t—\t—\t—\t\nAwarded\nRFQ-54336834\tDemo request 1795954330584\tDemo residential project\t—\t—\t—\t\nAwarded\nRFQ-54298764\tBrowser approval test 1795954298746\tDemo residential project\t—\t—\t—\t\nAwarded\nRFQ-54278269\tDemo request 1795954271675\tDemo residential project\t—\t—\t—\t\nAwarded\nRFQ-54223528\tDEMO STORY - compare electrical cable offers\tDemo residential project\t—\t—\t—\t\nQuotes received\nRFQ-54222743\tDEMO STORY - foundation concrete quotations\tDemo residential project\t—\t—\t—\t\nAwarded",
+      "buttons": [
+        "+ New RFQ"
+      ],
+      "selectCount": 0,
+      "errors": [],
+      "screenshot": "docs/product-audit-evidence/comparison-entry.png"
+    },
+    {
+      "name": "purchase-orders",
+      "route": "/projects/91a0a4c4-5c69-4562-aeee-45fe7615fb37/purchase-orders",
+      "text": "PO · LIVE\nPurchase Orders\n\n10 purchase orders from the API\n\nNo.\tSupplier\tProject\tValue\tReceived\tDelivery\tStatus\nPO-72218251\tDemo steel supplier\tDemo residential project\t50\t—\t—\t\nReceived\nPO-68469407\tDemo steel supplier\tDemo residential project\t50\t—\t—\t\nReceived\nPO-68453690\tDemo steel supplier\tDemo residential project\t50\t—\t—\t\nReceived\nPO-62965162\tDemo steel supplier\tDemo residential project\t50\t—\t—\t\nReceived\nPO-62858703\tDemo steel supplier\tDemo residential project\t50\t—\t—\t\nReceived\nPO-62784346\tDemo steel supplier\tDemo residential project\t50\t—\t—\t\nReceived\nPO-54338638\tDemo steel supplier\tDemo residential project\t50\t—\t—\t\nReceived\nPO-54299064\tDemo steel supplier\tDemo residential project\t30000\t—\t—\t\nApproved\nPO-54280134\tDemo steel supplier\tDemo residential project\t50\t—\t—\t\nReceived\nPO-54223112\tDemo steel supplier\tDemo residential project\t11000\t—\t—\t\nReceived",
+      "buttons": [],
+      "selectCount": 0,
+      "errors": [],
+      "screenshot": "docs/product-audit-evidence/purchase-orders.png"
+    },
+    {
+      "name": "goods-receiving",
+      "route": "/projects/91a0a4c4-5c69-4562-aeee-45fe7615fb37/goods-receiving",
+      "text": "GRN · LIVE\nGoods Receiving\n\n18 receipts from the API\n\nGRN\tPO\tSupplier\tDate\tStatus\nGRN-72220720\tPO-72218251\tDemo steel supplier\t11/29/2026\t\nPosted\nGRN-72220522\tPO-72218251\tDemo steel supplier\t11/29/2026\t\nPosted\nGRN-68473055\tPO-68469407\tDemo steel supplier\t11/29/2026\t\nPosted\nGRN-68472774\tPO-68469407\tDemo steel supplier\t11/29/2026\t\nPosted\nGRN-68456540\tPO-68453690\tDemo steel supplier\t11/29/2026\t\nPosted\nGRN-68456291\tPO-68453690\tDemo steel supplier\t11/29/2026\t\nPosted\nGRN-62967661\tPO-62965162\tDemo steel supplier\t11/29/2026\t\nPosted\nGRN-62967433\tPO-62965162\tDemo steel supplier\t11/29/2026\t\nPosted\nGRN-62861324\tPO-62858703\tDemo steel supplier\t11/29/2026\t\nPosted\nGRN-62861093\tPO-62858703\tDemo steel supplier\t11/29/2026\t\nPosted\nGRN-62787015\tPO-62784346\tDemo steel supplier\t11/29/2026\t\nPosted\nGRN-62786781\tPO-62784346\tDemo steel supplier\t11/29/2026\t\nPosted\nGRN-54344323\tPO-54338638\tDemo steel supplier\t11/29/2026\t\nPosted\nGRN-54343927\tPO-54338638\tDemo steel supplier\t11/29/2026\t\nPosted\nGRN-54285736\tPO-54280134\tDemo steel supplier\t11/29/2026\t\nPosted\nGRN-54285344\tPO-54280134\tDemo steel supplier\t11/29/2026\t\nPosted\nGRN-54223393\tPO-54223112\tDemo steel supplier\t11/29/2026\t\nPosted\nGRN-54223331\tPO-54223112\tDemo steel supplier\t11/29/2026\t\nPosted",
+      "buttons": [],
+      "selectCount": 0,
+      "errors": [],
+      "screenshot": "docs/product-audit-evidence/goods-receiving.png"
+    },
+    {
+      "name": "progress",
+      "route": "/projects/91a0a4c4-5c69-4562-aeee-45fe7615fb37/progress",
+      "text": "PROG · LIVE\nProgress Tracking\n\n2 progress measurements from the API\n\n+ Add update\nDate\tProgress\tMeasured quantity\tNotes\n11/29/2026\t35%\t35\tDemo foundation progress 1795968300421\n11/15/2026\t35%\t35\tDEMO STORY - foundation measurement",
+      "buttons": [
+        "+ Add update"
+      ],
+      "selectCount": 0,
+      "errors": [],
+      "screenshot": "docs/product-audit-evidence/progress.png"
+    },
+    {
+      "name": "suppliers",
+      "route": "/suppliers",
+      "text": "SUP · LIVE\nSuppliers\n\n3 suppliers from the API\n\n+ Add supplier\nCode\tSupplier\tCategory\tCity\tPOs\tRating\tStatus\nSUP-3\tDemo equipment supplier\t—\t—\t—\t—\t\nActive\nSUP-2\tDemo materials supplier\t—\t—\t—\t—\t\nActive\nSUP-1\tDemo steel supplier\t—\t—\t—\t—\t\nActive",
+      "buttons": [
+        "+ Add supplier"
+      ],
+      "selectCount": 0,
+      "errors": [],
+      "screenshot": "docs/product-audit-evidence/suppliers.png"
+    },
+    {
+      "name": "subcontractors",
+      "route": "/subcontractors",
+      "text": "SUB · LIVE\nSubcontractors\n\n4 subcontractors from the API\n\n+ Add subcontractor\nCode\tName\tContact\tSpecialties\tStatus\nDEMO-SUB-01\tDemo Foundation Works\t—\tFormwork and concrete foundations\t\nActive\nAUTH-1795968398798\tDemo access test subcontractor\t—\t—\t\nActive\nAUTH-1795972222860\tDemo access test subcontractor\t—\t—\t\nActive\nDS68300421\tDemo concrete subcontractor 1795968300421\t—\tConcrete formwork\t\nActive",
+      "buttons": [
+        "+ Add subcontractor"
+      ],
+      "selectCount": 0,
+      "errors": [],
+      "screenshot": "docs/product-audit-evidence/subcontractors.png"
+    },
+    {
+      "name": "approvals",
+      "route": "/approvals",
+      "text": "APPR · LIVE\nApprovals\n\n20 approval records from the API\n\n0 pending approvals\nEntity\tRecord\tProject\tStatus\tActions\nPurchaseOrder\td88627b0\tDemo residential project\t\nApproved\t—\nMaterialRequest\t2ebc382c\tDemo residential project\t\nApproved\t—\nExpense\t3ff8248e\tDemo residential project\t\nApproved\t—\nPurchaseOrder\t20f4974b\tDemo residential project\t\nApproved\t—\nMaterialRequest\t6254ede8\tDemo residential project\t\nApproved\t—\nExpense\t7f9c8927\tDemo residential project\t\nApproved\t—\nPurchaseOrder\t64fcf7c4\tDemo residential project\t\nApproved\t—\nMaterialRequest\tca9fabca\tDemo residential project\t\nApproved\t—\nExpense\ta191b1f2\tDemo residential project\t\nApproved\t—\nPurchaseOrder\t3b05cb4c\tDemo residential project\t\nApproved\t—\nMaterialRequest\t2ba6a864\tDemo residential project\t\nApproved\t—\nExpense\ta5cfea09\tDemo residential project\t\nApproved\t—\nPurchaseOrder\tdcb4e570\tDemo residential project\t\nApproved\t—\nMaterialRequest\tf0586b49\tDemo residential project\t\nApproved\t—\nExpense\t96604da8\tDemo residential project\t\nApproved\t—\nPurchaseOrder\t8fa3a12a\tDemo residential project\t\nApproved\t—\nMaterialRequest\t254cd8a1\tDemo residential project\t\nApproved\t—\nExpense\t6e140ca2\tDemo residential project\t\nApproved\t—\nPurchaseOrder\t5210e8b7\tDemo residential project\t\nApproved\t—\nMaterialRequest\t1b28aa2b\tDemo residential project\t\nApproved\t—",
+      "buttons": [],
+      "selectCount": 0,
+      "errors": [],
+      "screenshot": "docs/product-audit-evidence/approvals.png"
+    },
+    {
+      "name": "documents",
+      "route": "/documents",
+      "text": "DOC · LIVE\nDocuments\n\nLive documents and retained versions\n\nUpload document\nName\tType\tVersion\tCreated\tActions\ndemo-restricted-1795972222860.txt\ttext/plain\t1\t11/29/2026\t\nDownload\nNew version\n\ndemo-site-plan-1795972222860.txt\ttext/plain\t2\t11/29/2026\t\nDownload\nNew version\n\nDEMO Foundation Site Note.txt\ttext/plain\t1\t11/29/2026\t\nDownload\nNew version\n\ndemo-restricted-1795968398798.txt\ttext/plain\t1\t11/29/2026\t\nDownload\nNew version\n\ndemo-site-plan-1795968398798.txt\ttext/plain\t2\t11/29/2026\t\nDownload\nNew version\n\ndemo-restricted-1795968264169.txt\ttext/plain\t1\t11/29/2026\t\nDownload\nNew version\n\ndemo-site-plan-1795968264169.txt\ttext/plain\t2\t11/29/2026\t\nDownload\nNew version\n\ndemo-restricted-1795968218413.txt\ttext/plain\t1\t11/29/2026\t\nDownload\nNew version\n\ndemo-site-plan-1795968218413.txt\ttext/plain\t2\t11/29/2026\t\nDownload\nNew version",
+      "buttons": [
+        "Download",
+        "Download",
+        "Download",
+        "Download",
+        "Download",
+        "Download",
+        "Download",
+        "Download",
+        "Download"
+      ],
+      "selectCount": 0,
+      "errors": [],
+      "screenshot": "docs/product-audit-evidence/documents.png"
+    },
+    {
+      "name": "team",
+      "route": "/team",
+      "text": "TEAM · LIVE\nTeam\n\nCompany membership and roles\n\nInvite member\nName\tEmail\tJob title\tRole\tStatus\tActions\nDemo ADMIN\tadmin@masar-demo.test\t—\t\nOwner / Executive\nAdmin\nProject Manager\nSite Engineer\nProcurement\nFinance\nQuantity Surveyor\nStorekeeper\n\t\nActive\tDeactivate\nDemo PROJECT MANAGER\tproject_manager@masar-demo.test\t—\t\nOwner / Executive\nAdmin\nProject Manager\nSite Engineer\nProcurement\nFinance\nQuantity Surveyor\nStorekeeper\n\t\nActive\tDeactivate\nDemo SITE ENGINEER\tsite_engineer@masar-demo.test\t—\t\nOwner / Executive\nAdmin\nProject Manager\nSite Engineer\nProcurement\nFinance\nQuantity Surveyor\nStorekeeper\n\t\nActive\tDeactivate\nDemo PROCUREMENT\tprocurement@masar-demo.test\t—\t\nOwner / Executive\nAdmin\nProject Manager\nSite Engineer\nProcurement\nFinance\nQuantity Surveyor\nStorekeeper\n\t\nActive\tDeactivate\nDemo FINANCE\tfinance@masar-demo.test\t—\t\nOwner / Executive\nAdmin\nProject Manager\nSite Engineer\nProcurement\nFinance\nQuantity Surveyor\nStorekeeper\n\t\nActive\tDeactivate\nDemo QUANTITY SURVEYOR\tquantity_surveyor@masar-demo.test\t—\t\nOwner / Executive\nAdmin\nProject Manager\nSite Engineer\nProcurement\nFinance\nQuantity Surveyor\nStorekeeper\n\t\nActive\tDeactivate\nDemo STOREKEEPER\tstorekeeper@masar-demo.test\t—\t\nOwner / Executive\nAdmin\nProject Manager\nSite Engineer\nProcurement\nFinance\nQuantity Surveyor\nStorekeeper\n\t\nActive\tDeactivate",
+      "buttons": [
+        "Invite member",
+        "Deactivate",
+        "Deactivate",
+        "Deactivate",
+        "Deactivate",
+        "Deactivate",
+        "Deactivate",
+        "Deactivate"
+      ],
+      "selectCount": 7,
+      "errors": [],
+      "screenshot": "docs/product-audit-evidence/team.png"
+    },
+    {
+      "name": "notifications",
+      "route": "/notifications",
+      "text": "NOT · LIVE\nNotifications\n\nYour workflow alerts\n\nMark all read\nNo notifications.",
+      "buttons": [
+        "Mark all read"
+      ],
+      "selectCount": 0,
+      "errors": [],
+      "screenshot": "docs/product-audit-evidence/notifications.png"
+    },
+    {
+      "name": "reports",
+      "route": "/reports",
+      "text": "REPORT · LIVE\nReports\n\nTenant-scoped aggregations from the reporting API\n\nRevised budget\n200,000\nSAR\nCommitted\n41,400\nSAR\nActual\n16,000\nSAR\nProjects\n3\nLive portfolio\nProject portfolio\nCode\tProject\tStatus\tProgress\tContract\nDEMO-01\tDemo residential project\tActive\t0%\t150,000\nDEMO-02\tDemo logistics project\tActive\t0%\t150,000\nDEMO-RESTRICTED\tDemo restricted project\tActive\t0%\t—",
+      "buttons": [],
+      "selectCount": 0,
+      "errors": [],
+      "screenshot": "docs/product-audit-evidence/reports.png"
+    },
+    {
+      "name": "settings",
+      "route": "/settings",
+      "text": "SET · LIVE\nSettings\n\nCompany configuration and approval policy\n\nCompany and purchase order policy\nProject manager threshold (SAR)\nFinance threshold (SAR)\nSave settings",
+      "buttons": [
+        "Save settings"
+      ],
+      "selectCount": 0,
+      "errors": [],
+      "screenshot": "docs/product-audit-evidence/settings.png"
+    },
+    {
+      "name": "audit-log",
+      "route": "/audit-log",
+      "text": "AUD · LIVE\nAudit Log\n\nImmutable record of important operations\n\nAll entities\nMaterial requests\nPurchase orders\nExpenses\nDocuments\nAction\tEntity\tReference\tActor\tDate\nLOGIN\tUser\t5d7a150b\tDemo ADMIN\t11/29/2026, 7:10:27 PM\nLOGIN\tUser\te4976c24\tDemo SITE ENGINEER\t11/29/2026, 7:10:26 PM\nCOMPANY_SETTINGS_UPDATED\tCompany\t8a7549a9\tDemo ADMIN\t11/29/2026, 7:10:25 PM\nLOGIN\tUser\te4976c24\tDemo SITE ENGINEER\t11/29/2026, 7:10:25 PM\nLOGIN\tUser\t5d7a150b\tDemo ADMIN\t11/29/2026, 7:10:25 PM\nLOGIN\tUser\te4976c24\tDemo SITE ENGINEER\t11/29/2026, 7:10:25 PM\nLOGOUT\tUser\t5d7a150b\tDemo ADMIN\t11/29/2026, 7:10:24 PM\nSUBCONTRACT_CREATED\tSubcontract\te46e0ec3\tDemo ADMIN\t11/29/2026, 7:10:24 PM\nDOCUMENT_CREATED\tDocument\ta2730d96\tDemo ADMIN\t11/29/2026, 7:10:24 PM\nDOCUMENT_VERSION_CREATED\tDocument\t71698637\tDemo ADMIN\t11/29/2026, 7:10:24 PM\nDOCUMENT_CREATED\tDocument\t71698637\tDemo ADMIN\t11/29/2026, 7:10:24 PM\nLOGIN\tUser\t5d7a150b\tDemo ADMIN\t11/29/2026, 7:10:23 PM\nLOGIN\tUser\te4976c24\tDemo SITE ENGINEER\t11/29/2026, 7:10:22 PM\nLOGIN\tUser\t5d7a150b\tDemo ADMIN\t11/29/2026, 7:10:22 PM\nGOODS_RECEIPT_POSTED\tGoodsReceipt\tb594f5fe\tDemo STOREKEEPER\t11/29/2026, 7:10:20 PM\nGOODS_RECEIPT_POSTED\tGoodsReceipt\t7a7c912e\tDemo STOREKEEPER\t11/29/2026, 7:10:20 PM\nLOGIN\tUser\t3cfb79e9\tDemo STOREKEEPER\t11/29/2026, 7:10:20 PM\nLOGOUT\tUser\tc697890e\tDemo PROCUREMENT\t11/29/2026, 7:10:19 PM\nPO_ISSUED\tPurchaseOrder\td88627b0\tDemo PROCUREMENT\t11/29/2026, 7:10:19 PM\nLOGIN\tUser\tc697890e\tDemo PROCUREMENT\t11/29/2026, 7:10:19 PM\nLOGOUT\tUser\ted1c3aa3\tDemo PROJECT MANAGER\t11/29/2026, 7:10:19 PM\nAPPROVAL_APPROVE\tPurchaseOrder\td88627b0\tDemo PROJECT MANAGER\t11/29/2026, 7:10:19 PM\nLOGIN\tUser\ted1c3aa3\tDemo PROJECT MANAGER\t11/29/2026, 7:10:18 PM\nLOGOUT\tUser\tc697890e\tDemo PROCUREMENT\t11/29/2026, 7:10:18 PM\nPO_SUBMITTED\tPurchaseOrder\td88627b0\tDemo PROCUREMENT\t11/29/2026, 7:10:18 PM\nPO_CREATED\tPurchaseOrder\td88627b0\tDemo PROCUREMENT\t11/29/2026, 7:10:18 PM\nRFQ_AWARDED\tRfq\t6f18b0c2\tDemo PROCUREMENT\t11/29/2026, 7:10:18 PM\nQUOTE_CREATED\tSupplierQuote\tb5a157c1\tDemo PROCUREMENT\t11/29/2026, 7:10:17 PM\nQUOTE_CREATED\tSupplierQuote\td9b43470\tDemo PROCUREMENT\t11/29/2026, 7:10:17 PM\nRFQ_ISSUED\tRfq\t6f18b0c2\tDemo PROCUREMENT\t11/29/2026, 7:10:17 PM\nRFQ_CREATED\tRfq\t6f18b0c2\tDemo PROCUREMENT\t11/29/2026, 7:10:17 PM\nLOGIN\tUser\tc697890e\tDemo PROCUREMENT\t11/29/2026, 7:10:16 PM\nLOGOUT\tUser\ted1c3aa3\tDemo PROJECT MANAGER\t11/29/2026, 7:10:16 PM\nAPPROVAL_APPROVE\tMaterialRequest\t2ebc382c\tDemo PROJECT MANAGER\t11/29/2026, 7:10:16 PM\nLOGIN\tUser\ted1c3aa3\tDemo PROJECT MANAGER\t11/29/2026, 7:10:15 PM\nLOGOUT\tUser\te4976c24\tDemo SITE ENGINEER\t11/29/2026, 7:10:15 PM\nMATERIAL_REQUEST_SUBMITTED\tMaterialRequest\t2ebc382c\tDemo SITE ENGINEER\t11/29/2026, 7:10:15 PM\nMATERIAL_REQUEST_CREATED\tMaterialRequest\t2ebc382c\tDemo SITE ENGINEER\t11/29/2026, 7:10:15 PM\nLOGIN\tUser\te4976c24\tDemo SITE ENGINEER\t11/29/2026, 7:10:14 PM\nEXPENSE_POSTED\tExpense\t3ff8248e\tDemo FINANCE\t11/29/2026, 7:10:13 PM\nLOGIN\tUser\tde4be5f4\tDemo FINANCE\t11/29/2026, 7:10:13 PM\nLOGOUT\tUser\ted1c3aa3\tDemo PROJECT MANAGER\t11/29/2026, 7:10:12 PM\nAPPROVAL_APPROVE\tExpense\t3ff8248e\tDemo PROJECT MANAGER\t11/29/2026, 7:10:12 PM\nLOGIN\tUser\ted1c3aa3\tDemo PROJECT MANAGER\t11/29/2026, 7:10:12 PM\nLOGOUT\tUser\te4976c24\tDemo SITE ENGINEER\t11/29/2026, 7:10:11 PM\nEXPENSE_SUBMITTED\tExpense\t3ff8248e\tDemo SITE ENGINEER\t11/29/2026, 7:10:11 PM\nEXPENSE_CREATED\tExpense\t3ff8248e\tDemo SITE ENGINEER\t11/29/2026, 7:10:11 PM\nLOGIN\tUser\te4976c24\tDemo SITE ENGINEER\t11/29/2026, 7:10:10 PM\nLOGIN\tUser\te4976c24\tDemo SITE ENGINEER\t11/29/2026, 6:29:06 PM\nCOMPANY_SETTINGS_UPDATED\tCompany\t8a7549a9\tDemo ADMIN\t11/29/2026, 6:29:05 PM\nLOGIN\tUser\te4976c24\tDemo SITE ENGINEER\t11/29/2026, 6:29:04 PM\nLOGIN\tUser\t5d7a150b\tDemo ADMIN\t11/29/2026, 6:29:04 PM\nLOGIN\tUser\te4976c24\tDemo SITE ENGINEER\t11/29/2026, 6:28:07 PM\nLOGIN\tUser\t5d7a150b\tDemo ADMIN\t11/29/2026, 6:28:07 PM\nLOGIN\tUser\te4976c24\tDemo SITE ENGINEER\t11/29/2026, 6:27:44 PM\nLOGIN\tUser\t5d7a150b\tDemo ADMIN\t11/29/2026, 6:27:44 PM\nLOGIN\tUser\t5d7a150b\tDemo ADMIN\t11/29/2026, 6:27:33 PM\nLOGIN\tUser\t5d7a150b\tDemo ADMIN\t11/29/2026, 6:27:04 PM\nDOCUMENT_CREATED\tDocument\t807a3853\tDemo ADMIN\t11/29/2026, 6:26:43 PM\nPROGRESS_UPDATE_CREATED\tProgressUpdate\t822a4549\tDemo ADMIN\t11/29/2026, 6:26:43 PM\nSUBCONTRACT_CREATED\tSubcontract\t7a2cd461\tDemo ADMIN\t11/29/2026, 6:26:43 PM\nGOODS_RECEIPT_POSTED\tGoodsReceipt\tf507954c\tDemo STOREKEEPER\t11/29/2026, 6:07:53 PM\nGOODS_RECEIPT_POSTED\tGoodsReceipt\tda733611\tDemo STOREKEEPER\t11/29/2026, 6:07:52 PM\nLOGIN\tUser\t3cfb79e9\tDemo STOREKEEPER\t11/29/2026, 6:07:52 PM\nLOGOUT\tUser\tc69789",
+      "buttons": [],
+      "selectCount": 1,
+      "errors": [],
+      "screenshot": "docs/product-audit-evidence/audit-log.png"
+    }
+  ],
+  "failures": [],
+  "interruptedRequests": []
+}
