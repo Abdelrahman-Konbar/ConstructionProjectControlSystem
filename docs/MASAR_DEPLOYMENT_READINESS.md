@@ -49,3 +49,25 @@ Until these steps are complete, the deployment is **blocked**, not verified.
 - Vercel classifies the database variables as secrets and does not permit pulling their values into the CLI, so the deployed database identity could not be compared with the local connection. The owner confirmed no separate preview database is currently available.
 - A headless Chromium read-only check loaded the deployed frontend and reached `/login` with no uncaught page errors. A production frontend-origin CORS preflight to the API succeeded. Login and authenticated workflows were not tested.
 - A local `release/masar-preview-20261129` branch and release commit have been prepared. The branch has not been pushed: a push can trigger a preview backend using the shared database before an isolated target exists. No preview or production deployment was initiated.
+
+## Preview configuration follow-up
+
+- The owner reports creating the isolated Neon project `masar-preview` and setting preview-only `DATABASE_URL` and `DIRECT_URL` entries. Vercel's environment list confirms separate Production and Preview entries for both names.
+- Both values are Vercel Secrets. `vercel env run` reports that secret values cannot be pulled, so their actual endpoints and project identity remain unverified; separate entries alone do not prove isolation. No database write or deployment was attempted.
+- The frontend still lists `VITE_API_BASE_URL` for Production only. Backend `FRONTEND_URL`, `JWT_SECRET`, and `JWT_REFRESH_SECRET` remain shared Production/Preview entries. Their values and preview CORS behavior are not verified. Preview-specific configuration requires the isolated database to be verified and the preview endpoints determined.
+- Release branch HEAD at this check: `00004a957f83d9ccea15471cb5bf131ac1840015`, local only. The original release commit remains intact; this follow-up is an uncommitted documentation update.
+
+## Verified Neon preview connections
+
+- `.env.masar-preview.local` is ignored by Git. Without logging connection strings, read-only SQL on both supplied URLs returned Neon project ID `green-math-82269654`; both use the same branch and database. The project is different from the project configured in the existing local API environment.
+- The production Vercel database secret cannot be read back, and the owner could not confirm that its target is the existing local API database. Accordingly, separation from the actual deployed production database is not yet independently verified.
+- The verified Preview database had zero public tables at inspection; Prisma reported pending migrations. Five local migration files contain no obvious standalone destructive statements in a preliminary scan. No migration was applied.
+- Preview JWT secrets were not added: Vercel refused branch-scoped entries because the release branch has not been pushed. The branch must not be pushed until the database target safety condition is satisfied, because a push can automatically trigger preview deployment.
+- Frontend preview API configuration and preview CORS remain outstanding. No Vercel database secret was changed, no data was written, and no deployment was created during this verification.
+
+## Preview preparation after production candidate identification
+
+- The owner identified `rough-flower-30099666` as the original Neon production candidate. The hidden Vercel Production connection has not been independently retrieved or altered.
+- Rechecked the Neon project ID on both preview connections, rotated the preview account password, verified the new connections and updated only the two Preview database secrets in Vercel from the verified local values. The ignored local rotation recovery file was retained.
+- The Prisma migration deployment was guarded by SQL checks requiring both connections to match `green-math-82269654`, the same branch and database, and an initially empty public schema. All five migrations applied successfully to that isolated preview target.
+- Temporary branch-specific `git.deploymentEnabled` rules have been added to the frontend and API configuration so the release branch can be pushed without starting a deployment while preview-specific JWT and CORS settings are prepared. These rules do not target `main`.
