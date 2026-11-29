@@ -1,4 +1,4 @@
-import { Injectable, InternalServerErrorException, NotFoundException, OnModuleInit } from '@nestjs/common'
+import { Injectable, InternalServerErrorException, NotFoundException, OnModuleInit, ServiceUnavailableException } from '@nestjs/common'
 import { createHash, randomUUID } from 'crypto'
 import { mkdir, readFile, writeFile } from 'fs/promises'
 import { join, resolve } from 'path'
@@ -35,6 +35,9 @@ export class DocumentStorageService implements DocumentStorageProvider, OnModule
   }
 
   async store(companyId: string, originalName: string, data: Buffer): Promise<StoredDocument> {
+    if (process.env.VERCEL === '1') {
+      throw new ServiceUnavailableException('Document upload is unavailable until persistent storage is configured.')
+    }
     const digest = createHash('sha256').update(data).digest('hex').slice(0, 16)
     const storageKey = join(companyId, `${Date.now()}-${randomUUID()}-${digest}-${originalName.replace(/[^a-zA-Z0-9._-]/g, '_')}`)
     const target = resolve(this.root, storageKey)

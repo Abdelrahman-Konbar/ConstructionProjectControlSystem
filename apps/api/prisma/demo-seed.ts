@@ -6,17 +6,21 @@ import { AuditService } from '../src/common/audit.service'
 import { OperationsService } from '../src/operations/operations.service'
 import { DocumentStorageService } from '../src/operations/document-storage.service'
 
-// This script refuses every target except the dedicated loopback demo database.
+// The optional cloud seed is restricted again by the Neon project ID before writes.
 const raw = process.env.MASAR_DEMO_DATABASE_URL
 const password = process.env.MASAR_DEMO_USER_PASSWORD
+const previewProjectId = 'green-math-82269654'
+const preview = process.env.MASAR_PREVIEW_SEED_PROJECT === previewProjectId
 if (!raw || !password || password.length < 12) throw new Error('Set MASAR_DEMO_DATABASE_URL and a demo-only MASAR_DEMO_USER_PASSWORD of at least 12 characters')
 const target = new URL(raw)
-if (!['postgres:', 'postgresql:'].includes(target.protocol) || target.hostname !== '127.0.0.1' || target.port !== '55440' || target.pathname !== '/masar_demo') throw new Error('Refusing to seed a non-demo database')
+if (!['postgres:', 'postgresql:'].includes(target.protocol) || (preview
+  ? !target.hostname.endsWith('.neon.tech')
+  : target.hostname !== '127.0.0.1' || target.port !== '55440' || target.pathname !== '/masar_demo')) throw new Error('Refusing to seed a non-demo database')
 const prisma = new PrismaClient({ datasources: { db: { url: raw } } })
 
 async function main() {
-  const [database] = await prisma.$queryRaw<Array<{ name: string }>>`SELECT current_database() AS name`
-  if (database.name !== 'masar_demo') throw new Error('Refusing non-demo database')
+  const [database] = await prisma.$queryRaw<Array<{ name: string; project: string | null }>>`SELECT current_database() AS name, current_setting('neon.project_id', true) AS project`
+  if (preview ? database.project !== previewProjectId : database.name !== 'masar_demo') throw new Error('Refusing non-demo database')
   const company = await prisma.company.upsert({ where: { slug: 'masar-demo' }, update: {}, create: { name: 'MASAR Demonstration Construction', slug: 'masar-demo' } })
   const hash = await bcrypt.hash(password!, 12)
   const roles = [SystemRole.ADMIN, SystemRole.PROJECT_MANAGER, SystemRole.SITE_ENGINEER, SystemRole.PROCUREMENT, SystemRole.FINANCE, SystemRole.QUANTITY_SURVEYOR, SystemRole.STOREKEEPER] as const
@@ -124,7 +128,7 @@ async function main() {
     else console.warn('Skipped demo BOQ measurement because the item already has execution data.')
   }
   const documentName = 'DEMO Foundation Site Note.txt'
-  if (!await prisma.document.findFirst({ where: { companyId: company.id, projectId: demoProject.id, name: documentName } })) {
+  if (!preview && !await prisma.document.findFirst({ where: { companyId: company.id, projectId: demoProject.id, name: documentName } })) {
     const storage = new DocumentStorageService()
     const binary = Buffer.from('Synthetic MASAR demo: foundation site note, revision 1. No customer data.\n', 'utf8')
     const stored = await storage.store(company.id, documentName, binary)
