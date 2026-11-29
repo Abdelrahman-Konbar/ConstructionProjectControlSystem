@@ -49,7 +49,7 @@ export class DocumentDto {
   @IsOptional() @IsString() originalName?: string
   @IsString() mimeType!: string
   @IsOptional() @Type(() => Number) @IsNumber() @Min(0) size?: number
-  @IsString() storageKey!: string
+  @IsOptional() @IsString() storageKey!: string
 }
 
 export class SettingsDto {
