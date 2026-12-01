@@ -13,6 +13,7 @@ import { BoqItemDto, BudgetDto, CostCodeDto, DecisionDto, ListDto, MaterialReque
 export class CoreController {
   constructor(private readonly core: CoreService) {}
   @Get('dashboard/summary') dashboard(@CurrentUser() u: AuthenticatedUser) { return this.core.dashboard(u) }
+  @Get('search') search(@CurrentUser() u: AuthenticatedUser, @Query() q: ListDto) { return this.core.search(u, q.search ?? '') }
   @Get('projects/:projectId/boq') boq(@CurrentUser() u: AuthenticatedUser, @Param('projectId', ParseUUIDPipe) p: string, @Query() q: ListDto) { return this.core.boq(u, p, q) }
   @Post('projects/:projectId/boq/items') createBoq(@CurrentUser() u: AuthenticatedUser, @Param('projectId', ParseUUIDPipe) p: string, @Body() d: BoqItemDto) { return this.core.createBoq(u, p, d) }
   @Patch('boq/items/:id') updateBoq(@CurrentUser() u: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string, @Body() d: BoqItemDto) { return this.core.updateBoq(u, id, d) }

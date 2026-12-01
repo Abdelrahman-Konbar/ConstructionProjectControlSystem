@@ -15,6 +15,19 @@ export class CoreService {
   private decimal(value: number) { return new Prisma.Decimal(value) }
   private serialize(value: any): any { if (!value || typeof value !== 'object') return value; if (value instanceof Prisma.Decimal) return value.toString(); if (value instanceof Date) return value.toISOString(); if (Array.isArray(value)) return value.map((v) => this.serialize(v)); return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, this.serialize(v)])) }
 
+  async search(user: AuthenticatedUser, query: string) {
+    const search = query.trim().slice(0, 100)
+    if (search.length < 2) return { projects: [], requests: [] }
+    const access = companyWide.includes(user.role) ? {} : { members: { some: { userId: user.id } } }
+    const projectScope = { companyId: user.companyId, ...access }
+    const accessible = await this.prisma.project.findMany({ where: projectScope, select: { id: true, name: true } })
+    const [projects, requests] = await Promise.all([
+      this.prisma.project.findMany({ where: { ...projectScope, OR: [{ name: { contains: search, mode: 'insensitive' } }, { code: { contains: search, mode: 'insensitive' } }] }, select: { id: true, name: true, code: true }, take: 10, orderBy: { name: 'asc' } }),
+      this.prisma.materialRequest.findMany({ where: { companyId: user.companyId, projectId: { in: accessible.map((project) => project.id) }, OR: [{ requestNumber: { contains: search, mode: 'insensitive' } }, { purpose: { contains: search, mode: 'insensitive' } }] }, select: { id: true, projectId: true, requestNumber: true, purpose: true }, take: 10, orderBy: { createdAt: 'desc' } }),
+    ])
+    return { projects, requests: requests.map((request) => ({ ...request, project: { name: accessible.find((project) => project.id === request.projectId)?.name ?? '' } })) }
+  }
+
   async dashboard(user: AuthenticatedUser) {
     const projectIds = companyWide.includes(user.role)
       ? (await this.prisma.project.findMany({ where: { companyId: user.companyId }, select: { id: true } })).map((p) => p.id)

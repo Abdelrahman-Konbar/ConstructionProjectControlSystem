@@ -9,6 +9,7 @@ vite.config.*.timestamp-*
 *.tsbuildinfo
 test-results/
 playwright-report/
+portfolio-screenshots/
 apps/api/storage/
 ux-research-output/
 # Historical local report contains credentials and must not be published verbatim.

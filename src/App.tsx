@@ -741,7 +741,7 @@ function AppContent() {
     if (!projectId) return navigate('/projects')
     const currentPath = `${location.pathname}${location.search}`
     navigate(replaceProjectContextPath(currentPath, projectId) ?? `/projects/${projectId}`)
-  }} userName={session?.user.name ?? ''} userJobTitle={session?.user.jobTitle ?? session?.user.roles[0] ?? ''} unreadNotifications={(notifications ?? []).filter((item) => !item.readAt).length} active={active} go={go} setLanguage={() => setL(l === 'ar' ? 'en' : 'ar')} signOut={() => { void signOut(); navigate('/login') }} translate={T} Icon={I} Logo={Logo}>{screen}</AppLayout>
+  }} userId={session?.user.id ?? ''} companyId={session?.company.id ?? ''} userName={session?.user.name ?? ''} userJobTitle={session?.user.jobTitle ?? session?.user.roles[0] ?? ''} unreadNotifications={(notifications ?? []).filter((item) => !item.readAt).length} active={active} go={go} setLanguage={() => setL(l === 'ar' ? 'en' : 'ar')} signOut={() => { void signOut(); navigate('/login') }} translate={T} Icon={I} Logo={Logo}>{screen}</AppLayout>
 }
 
 export default function App() {
