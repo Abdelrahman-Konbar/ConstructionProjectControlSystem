@@ -8,7 +8,7 @@ export interface BudgetResponse { budget: { id: string; name: string } | null; l
 export interface Supplier { id: string; code: string; name: string; category?: string; city?: string; rating?: string; status: string }
 export interface MaterialRequestItem { id: string; description: string; unit: string; requestedQuantity: string; costCodeId?: string; boqItemId?: string }
 export interface MaterialRequest { id: string; requestNumber: string; projectId: string; status: string; priority: string; purpose?: string; requestedForDate?: string; items: MaterialRequestItem[] }
-export interface Approval { id: string; entityType: string; entityId: string; projectId?: string; status: string; createdAt: string }
+export interface Approval { id: string; entityType: string; entityId: string; projectId?: string; status: string; createdAt: string; reference?: string | null; title?: string | null }
 export interface Rfq { id: string; rfqNumber: string; title: string; projectId: string; status: string; closingDate?: string }
 export interface Quote { id: string; quoteNumber: string; supplierId: string; rfqId: string; totalAmount: string; status: string; deliveryDays?: number }
 export interface PurchaseOrder { id: string; poNumber: string; supplierId: string; projectId: string; status: string; currency: string; subtotal: string; taxAmount: string; totalAmount: string }
@@ -35,7 +35,14 @@ export const getMaterialRequest = (id: string) => apiRequest<MaterialRequest>(`/
 export const createMaterialRequest = (projectId: string, body: Record<string, unknown>) => apiRequest<MaterialRequest>(`/projects/${projectId}/material-requests`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
 export const updateMaterialRequest = (id: string, body: Record<string, unknown>) => apiRequest<MaterialRequest>(`/material-requests/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
 export const submitMaterialRequest = (id: string) => apiRequest<MaterialRequest>(`/material-requests/${id}/submit`, { method: 'POST' })
-export const listApprovals = () => apiRequest<Approval[]>('/approvals')
+export async function listApprovals() {
+  const all: Approval[] = []
+  for (let page = 1; ; page++) {
+    const batch = await apiRequest<Approval[]>('/approvals', { query: { page, limit: 100 } })
+    all.push(...batch)
+    if (batch.length < 100) return all
+  }
+}
 export const decideApproval = (id: string, decision: 'approve' | 'reject') => apiRequest(`/approvals/${id}/${decision}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) })
 export const approveApproval = (id: string, comment?: string) => apiRequest(`/approvals/${id}/approve`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ comment }) })
 export const rejectApproval = (id: string, comment?: string) => apiRequest(`/approvals/${id}/reject`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ comment }) })

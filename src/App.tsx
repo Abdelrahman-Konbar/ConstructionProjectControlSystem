@@ -79,7 +79,7 @@ const NAV: { g: [string, string]; items: [Key, string, string][] }[] = [
 
 /* ---------- screens ---------- */
 function Executive({ l, go, openProject }: { l: Lang; go: (k: string) => void; openProject: (id: string) => void }) {
-  const { data } = useProjects()
+  const { data } = useProjects({ limit: 100 })
   const { data: approvalRows } = useApprovals()
   const { data: summary } = useDashboardSummary()
   const projects = data ? toProjectRows(data.items) : []
@@ -114,7 +114,7 @@ function Executive({ l, go, openProject }: { l: Lang; go: (k: string) => void; o
 }
 
 function Projects({ l, go, openProject }: { l: Lang; go: (k: string) => void; openProject: (id: string) => void }) {
-  const { data, isLoading, isError } = useProjects()
+  const { data, isLoading, isError } = useProjects({ limit: 100 })
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -187,14 +187,19 @@ function LiveSupplierDetail({ l }: { l: Lang }) {
 function LiveMRDetailComplete({ l }: { l: Lang }) {
   const { requestId } = useParams<{ requestId: string }>()
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const fromApprovals = new URLSearchParams(location.search).get('from') === 'approvals'
+  const approvalSearch = new URLSearchParams(location.search).get('q') ?? ''
   const [editing, setEditing] = useState(false)
-  const { data: request, isLoading, isError } = useQuery({ queryKey: ['material-request', requestId], queryFn: () => getMaterialRequest(requestId!), enabled: Boolean(requestId) })
+  const { data: request, isLoading, isError } = useQuery({ queryKey: ['material-request', requestId], queryFn: () => getMaterialRequest(requestId!), enabled: Boolean(requestId), retry: false })
   const { data: approvals } = useApprovals()
+  const { data: project } = useProject(request?.projectId)
   const approval = approvals?.find((item) => item.entityId === requestId && item.status === 'PENDING')
   if (isLoading) return <LoadingState>{T(l, 'جارٍ تحميل طلب المواد…', 'Loading material request…')}</LoadingState>
-  if (isError || !request) return <ErrorState>{T(l, 'تعذر تحميل طلب المواد.', 'Unable to load material request.')}</ErrorState>
+  if (isError || !request) return <><ErrorState>{T(l, 'تعذر تحميل طلب المواد.', 'Unable to load material request.')}</ErrorState>{fromApprovals && <Btn onClick={() => navigate(`/approvals${approvalSearch ? `?q=${encodeURIComponent(approvalSearch)}` : ''}`)}>{T(l, 'العودة إلى الموافقات', 'Back to approvals')}</Btn>}</>
   const refresh = () => { void queryClient.invalidateQueries({ queryKey: ['material-request', requestId] }); void queryClient.invalidateQueries({ queryKey: ['approvals'] }) }
-  return <><Head code={request.requestNumber} title={request.purpose ?? T(l, 'طلب مواد', 'Material request')} sub={`${request.projectId} · ${localizeStatus(l, request.status)}`} actions={<div className="flex gap-2">{request.status === 'DRAFT' && <><Btn onClick={() => setEditing(!editing)}>{T(l, 'تعديل', 'Edit')}</Btn><Btn primary onClick={async () => { await submitMaterialRequest(request.id); refresh() }}>{T(l, 'إرسال', 'Submit')}</Btn></>}{approval && <><Btn onClick={async () => { await rejectApproval(approval.id); refresh() }}>{T(l, 'رفض', 'Reject')}</Btn><Btn primary onClick={async () => { await approveApproval(approval.id); refresh() }}>{T(l, 'اعتماد', 'Approve')}</Btn></>}</div>} />{editing && <Card className="mb-4" title={T(l, 'تعديل الطلب المسودة', 'Edit draft request')}><form className="grid grid-cols-4 gap-2 p-4" onSubmit={async (event) => { event.preventDefault(); const form = new FormData(event.currentTarget); await updateMaterialRequest(request.id, { purpose: form.get('purpose'), items: request.items.map((item) => ({ description: item.description, unit: item.unit, requestedQuantity: Number(item.requestedQuantity) })) }); setEditing(false); refresh() }}><CoreField l={l} name="purpose" placeholder="Purpose" /><div className="col-span-4 flex justify-end"><Btn primary>{T(l, 'حفظ المسودة', 'Save draft')}</Btn></div></form></Card>}<Card className="mb-4 px-6 py-5"><Steps at={request.status === 'APPROVED' ? 3 : request.status === 'PENDING_APPROVAL' ? 2 : 1} steps={[T(l, 'إنشاء', 'Created'), T(l, 'إرسال', 'Submitted'), T(l, 'اعتماد مدير المشروع', 'PM approval'), T(l, 'المشتريات', 'Procurement'), T(l, 'أمر شراء', 'PO')]} /></Card><Card title={T(l, 'البنود', 'Line items')}><Table cols={[T(l, 'الوصف', 'Description'), T(l, 'الوحدة', 'Unit'), T(l, 'الكمية', 'Quantity')]} rows={request.items.map((item) => [item.description, item.unit, item.requestedQuantity])} /></Card></>
+  return <><Head code={request.requestNumber} title={request.purpose ?? T(l, 'طلب مواد', 'Material request')} sub={`${project?.name ?? '—'} · ${localizeStatus(l, request.status)}`} actions={<div className="flex gap-2">{fromApprovals && <Btn onClick={() => navigate(`/approvals${approvalSearch ? `?q=${encodeURIComponent(approvalSearch)}` : ''}`)}>{T(l, 'العودة إلى الموافقات', 'Back to approvals')}</Btn>}{request.status === 'DRAFT' && <><Btn onClick={() => setEditing(!editing)}>{T(l, 'تعديل', 'Edit')}</Btn><Btn primary onClick={async () => { await submitMaterialRequest(request.id); refresh() }}>{T(l, 'إرسال', 'Submit')}</Btn></>}{approval && <><Btn onClick={async () => { await rejectApproval(approval.id); refresh() }}>{T(l, 'رفض', 'Reject')}</Btn><Btn primary onClick={async () => { await approveApproval(approval.id); refresh() }}>{T(l, 'اعتماد', 'Approve')}</Btn></>}</div>} />{editing && <Card className="mb-4" title={T(l, 'تعديل الطلب المسودة', 'Edit draft request')}><form className="grid grid-cols-4 gap-2 p-4" onSubmit={async (event) => { event.preventDefault(); const form = new FormData(event.currentTarget); await updateMaterialRequest(request.id, { purpose: form.get('purpose'), items: request.items.map((item) => ({ description: item.description, unit: item.unit, requestedQuantity: Number(item.requestedQuantity) })) }); setEditing(false); refresh() }}><CoreField l={l} name="purpose" placeholder="Purpose" /><div className="col-span-4 flex justify-end"><Btn primary>{T(l, 'حفظ المسودة', 'Save draft')}</Btn></div></form></Card>}<Card className="mb-4 px-6 py-5"><Steps at={request.status === 'APPROVED' ? 3 : request.status === 'PENDING_APPROVAL' ? 2 : 1} steps={[T(l, 'إنشاء', 'Created'), T(l, 'إرسال', 'Submitted'), T(l, 'اعتماد مدير المشروع', 'PM approval'), T(l, 'المشتريات', 'Procurement'), T(l, 'أمر شراء', 'PO')]} /></Card><Card title={T(l, 'البنود', 'Line items')}><Table cols={[T(l, 'الوصف', 'Description'), T(l, 'الوحدة', 'Unit'), T(l, 'الكمية', 'Quantity')]} rows={request.items.map((item) => [item.description, item.unit, item.requestedQuantity])} /></Card></>
 }
 
 function LiveMRDetail({ l }: { l: Lang }) {
@@ -596,11 +601,18 @@ function CoreScreen({ l, k }: { l: Lang; k: string }) {
 
 function LiveApprovals({ l }: { l: Lang }) {
   const { data, isLoading, isError } = useApprovals()
-  const projects = useProjects()
+  const projects = useProjects({ limit: 100 })
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const search = new URLSearchParams(location.search).get('q') ?? ''
   const items = data ?? []
-  const rows = items.map((x) => [x.entityType, <span className="num">{x.entityId.slice(0, 8)}</span>, projects.data?.items.find((project) => project.id === x.projectId)?.name ?? '—', <Chip t={x.status === 'APPROVED' ? 'green' : x.status === 'REJECTED' ? 'red' : 'amber'}>{localizeStatus(l, x.status)}</Chip>, x.status === 'PENDING' ? <div className="flex gap-2"><button onClick={async () => { await rejectApproval(x.id, undefined); void queryClient.invalidateQueries({ queryKey: ['approvals'] }) }} className="rounded-md border border-line px-3 py-1 text-[12px]">{T(l, 'رفض', 'Reject')}</button><button onClick={async () => { await approveApproval(x.id, undefined); void queryClient.invalidateQueries({ queryKey: ['approvals'] }) }} className="rounded-md bg-navy px-3 py-1 text-[12px] text-white">{T(l, 'اعتماد', 'Approve')}</button></div> : '—'])
-  return <><Head code="APPR · LIVE" title={T(l, 'الموافقات', 'Approvals')} sub={`${items.length} approval records from the API`} /><Card><div className="border-b border-line px-5 py-3 text-[12px] text-steel">{items.filter((x) => x.status === 'PENDING').length} pending approvals</div>{isLoading ? <LoadingState>Loading approvals…</LoadingState> : isError ? <ErrorState>Unable to load approvals.</ErrorState> : !items.length ? <EmptyState>No approvals found.</EmptyState> : <Table cols={['Entity', 'Record', 'Project', 'Status', 'Actions']} rows={rows} />}</Card></>
+  const filtered = items.filter((item) => {
+    const project = projects.data?.items.find((entry) => entry.id === item.projectId)
+    return [item.entityType, item.reference, item.title, item.status, project?.name, project?.code].some((value) => value?.toLowerCase().includes(search.trim().toLowerCase()))
+  })
+  const rows = filtered.map((x) => [T(l, x.entityType === 'MaterialRequest' ? 'طلب مواد' : x.entityType, x.entityType === 'MaterialRequest' ? 'Material request' : x.entityType), <span>{x.reference ?? x.entityId.slice(0, 8)}{x.title && <span className="block text-steel">{x.title}</span>}</span>, projects.data?.items.find((project) => project.id === x.projectId)?.name ?? '—', <Chip t={x.status === 'APPROVED' ? 'green' : x.status === 'REJECTED' ? 'red' : 'amber'}>{localizeStatus(l, x.status)}</Chip>, <div className="flex gap-2">{x.entityType === 'MaterialRequest' && x.projectId && <button type="button" onClick={() => navigate(`/material-requests/${x.entityId}?from=approvals${search ? `&q=${encodeURIComponent(search)}` : ''}`)} className="rounded-md border border-line px-3 py-1 text-[12px]">{T(l, 'عرض الطلب', 'View request')}</button>}{x.status === 'PENDING' && <><button type="button" onClick={async () => { await rejectApproval(x.id); void queryClient.invalidateQueries({ queryKey: ['approvals'] }) }} className="rounded-md border border-line px-3 py-1 text-[12px]">{T(l, 'رفض', 'Reject')}</button><button type="button" onClick={async () => { await approveApproval(x.id); void queryClient.invalidateQueries({ queryKey: ['approvals'] }) }} className="rounded-md bg-navy px-3 py-1 text-[12px] text-white">{T(l, 'اعتماد', 'Approve')}</button></>}</div>])
+  return <><Head code="APPR · LIVE" title={T(l, 'الموافقات', 'Approvals')} sub={T(l, 'سجلات الموافقات', 'Approval records')} /><Card><div className="border-b border-line px-5 py-3"><input aria-label={T(l, 'البحث في الموافقات', 'Search approvals')} value={search} onChange={(event) => navigate(`/approvals${event.target.value ? `?q=${encodeURIComponent(event.target.value)}` : ''}`, { replace: true })} placeholder={T(l, 'ابحث بالمشروع أو الطلب', 'Search project or request')} className="h-9 w-64 rounded-lg border border-line px-3 text-[13px]" /></div>{isLoading ? <LoadingState>{T(l, 'جارٍ تحميل الموافقات…', 'Loading approvals…')}</LoadingState> : isError ? <ErrorState>{T(l, 'تعذر تحميل الموافقات.', 'Unable to load approvals.')}</ErrorState> : !filtered.length ? <EmptyState>{T(l, 'لا توجد موافقات مطابقة.', 'No matching approvals found.')}</EmptyState> : <Table cols={[T(l, 'النوع', 'Entity'), T(l, 'السجل', 'Record'), T(l, 'المشروع', 'Project'), T(l, 'الحالة', 'Status'), T(l, 'الإجراءات', 'Actions')]} rows={rows} />}</Card></>
 }
 
 function OperationsScreen({ l, k }: { l: Lang; k: string }) {
@@ -684,7 +696,7 @@ function AppContent() {
   const location = useLocation()
   const navigate = useNavigate()
   const { selectedProjectId } = useProjectContext()
-  const { data: projectList } = useProjects({}, isAuthenticated)
+  const { data: projectList } = useProjects({ limit: 100 }, isAuthenticated)
   const { data: notifications } = useNotifications(isAuthenticated)
   const k = pathToKey(location.pathname)
   useEffect(() => {

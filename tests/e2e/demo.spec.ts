@@ -54,7 +54,7 @@ test('unassigned project is denied by direct URL and manipulated API IDs', async
   const adminLogin = await request.post('http://localhost:5000/api/v1/auth/login', { data: { email: 'admin@masar-demo.test', password } })
   expect(adminLogin.ok()).toBeTruthy()
   const admin = await adminLogin.json()
-  const list = await request.get('http://localhost:5000/api/v1/projects', { headers: { Authorization: `Bearer ${admin.accessToken}` } })
+  const list = await request.get('http://localhost:5000/api/v1/projects?limit=100', { headers: { Authorization: `Bearer ${admin.accessToken}` } })
   const restricted = (await list.json()).items.find((project: { code: string }) => project.code === 'DEMO-RESTRICTED')
   expect(restricted).toBeTruthy()
   await page.goto('/login')

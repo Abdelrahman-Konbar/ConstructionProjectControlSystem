@@ -107,7 +107,14 @@ export class CoreService {
     return this.serialize(updated)
   }
 
-  async approvals(user: AuthenticatedUser, q: ListDto) { const projectIds = companyWide.includes(user.role) ? undefined : (await this.prisma.projectMember.findMany({ where: { userId: user.id }, select: { projectId: true } })).map((x) => x.projectId); return this.serialize(await this.prisma.approvalInstance.findMany({ where: { companyId: user.companyId, ...(projectIds ? { projectId: { in: projectIds } } : {}), ...(q.status ? { status: q.status as any } : {}) }, orderBy: { createdAt: 'desc' }, skip: (q.page - 1) * q.limit, take: q.limit })) }
+  async approvals(user: AuthenticatedUser, q: ListDto) {
+    const projectIds = companyWide.includes(user.role) ? undefined : (await this.prisma.projectMember.findMany({ where: { userId: user.id, project: { companyId: user.companyId } }, select: { projectId: true } })).map((x) => x.projectId)
+    const rows = await this.prisma.approvalInstance.findMany({ where: { companyId: user.companyId, ...(projectIds ? { projectId: { in: projectIds } } : {}), ...(q.status ? { status: q.status as any } : {}) }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], skip: (q.page - 1) * q.limit, take: q.limit })
+    const ids = rows.filter((row) => row.entityType === 'MaterialRequest').map((row) => row.entityId)
+    const requests = ids.length ? await this.prisma.materialRequest.findMany({ where: { companyId: user.companyId, id: { in: ids } }, select: { id: true, projectId: true, requestNumber: true, purpose: true } }) : []
+    const lookup = new Map(requests.map((request) => [request.id, request]))
+    return this.serialize(rows.map((row) => { const request = row.entityType === 'MaterialRequest' ? lookup.get(row.entityId) : undefined; return { ...row, reference: request && request.projectId === row.projectId ? request.requestNumber : null, title: request && request.projectId === row.projectId ? request.purpose : null } }))
+  }
   async approval(user: AuthenticatedUser, id: string) { const instance = await this.prisma.approvalInstance.findFirst({ where: { id, companyId: user.companyId } }); if (!instance) throw new NotFoundException('Approval not found'); if (instance.projectId) await this.project(user, instance.projectId); const [step, actions] = await Promise.all([instance.currentStepId ? this.prisma.approvalStep.findUnique({ where: { id: instance.currentStepId } }) : null, this.prisma.approvalAction.findMany({ where: { instanceId: id }, orderBy: { createdAt: 'asc' } })]); return this.serialize({ ...instance, currentStep: step, actions }) }
   async decision(user: AuthenticatedUser, id: string, dto: DecisionDto) {
     const instance = await this.prisma.approvalInstance.findFirst({ where: { id, companyId: user.companyId } })
